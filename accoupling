@@ -1,0 +1,43 @@
+graph LR
+    %% Định dạng phong cách
+    classDef power fill:#f9f9f9,stroke:#333,stroke-width:2px;
+    classDef grid fill:#ffcc80,stroke:#e65100,stroke-width:2px;
+    classDef load fill:#ffcdd2,stroke:#c62828,stroke-width:2px;
+    classDef ems fill:#c8e6c9,stroke:#2e7d32,stroke-width:2px,stroke-dasharray: 5 5;
+
+    %% Nguồn lưới và Tải
+    Grid((Lưới điện EVN)):::grid
+    Meter[Đồng hồ đo đếm\nSmart Meter tại PCC]:::power
+    AC_Bus[Thanh cái tổng AC /\nTrạm Biến Áp]:::power
+    Load((Tải Nhà Máy\n1.5 MW)):::load
+    
+    %% Khối Năng lượng mặt trời
+    subgraph Hệ thống Điện mặt trời (Solar PV)
+        PV[Tấm Pin Mặt Trời\n4.5 MWp DC]:::power
+        PV_Inv[Biến tần Solar\nGrid-tied Inverters]:::power
+    end
+
+    %% Khối Lưu trữ năng lượng
+    subgraph Hệ thống Lưu trữ (BESS)
+        Batt[Cụm Pin Lithium LFP\n9 MWh DC]:::power
+        PCS[Bộ nghịch lưu 2 chiều PCS\n2 MW]:::power
+    end
+
+    %% Khối điều khiển trung tâm
+    EMS{Hệ thống Quản lý\nNăng lượng - EMS}:::ems
+
+    %% Tuyến truyền tải động lực (Nét liền)
+    Grid <--> |AC| Meter
+    Meter <--> |AC| AC_Bus
+    AC_Bus --> |AC| Load
+    
+    PV --> |DC| PV_Inv
+    PV_Inv --> |AC| AC_Bus
+    
+    Batt <--> |DC| PCS
+    PCS <--> |AC| AC_Bus
+
+    %% Tuyến truyền thông tin và điều khiển (Nét đứt)
+    EMS -.-> |Đo lường / Zero-Export| Meter
+    EMS -.-> |Giao thức Modbus/TCP| PV_Inv
+    EMS -.-> |Giao thức Modbus/TCP| PCS
